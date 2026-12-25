@@ -300,3 +300,32 @@ theorem floydWarshall_eq_matStar (hab : UnitAbsorbs R) {n : Nat} (A : Mat n R) :
   exact MatLe.antisymm hFS hSF
 
 end Resource.Closure
+
+namespace Resource.Closure.Witness
+
+open Resource.Closure
+open Hyperpolymath.Tropical
+open Resource.TwinBridge (loop1)
+
+/-- **`UnitAbsorbs` cannot be dropped.**  At max-plus (idempotent, and
+    satisfying `Closure.Absorb`) the `1 × 1` matrix `[1]` has
+    `floydWarshall [1] = [2]` but `matStar [1] = [0]`.  With a positive cycle
+    no star exists at all (`Resource.TwinBridge.maxplus_powSum_strict`), so
+    neither side is "the" closure; the two functions simply disagree. -/
+theorem floydWarshall_ne_matStar_maxplus :
+    floydWarshall loop1 ≠ matStar loop1 := by
+  intro e
+  have := congrFun (congrFun e ⟨0, Nat.succ_pos 0⟩) ⟨0, Nat.succ_pos 0⟩
+  revert this
+  decide
+
+/-- The two values, for the record. -/
+theorem floydWarshall_loop1 :
+    floydWarshall loop1 ⟨0, Nat.succ_pos 0⟩ ⟨0, Nat.succ_pos 0⟩ = Tropical.val 2 := by
+  decide
+
+theorem matStar_loop1 :
+    matStar loop1 ⟨0, Nat.succ_pos 0⟩ ⟨0, Nat.succ_pos 0⟩ = Tropical.val 0 := by
+  decide
+
+end Resource.Closure.Witness
