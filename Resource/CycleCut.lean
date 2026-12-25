@@ -139,4 +139,25 @@ theorem walkWeight_eq_openWeight {n : Nat} (A : Mat n R) (i : Fin n)
        = (A i k ⊠ openWeight A k ks) ⊠ matId (endVertex k ks) j
     rw [ih, Resource.ResourceSemiring.mul_assoc]
 
+/-- **A sum absorbs anything one of its terms absorbs.**  If some `b ∈ l`
+    satisfies `b ⊞ a = b`, then `lsum l ⊞ a = lsum l`. -/
+theorem lsum_absorb_of_mem (l : List R) (a b : R) (hb : b ∈ l) (hba : b ⊞ a = b) :
+    lsum l ⊞ a = lsum l := by
+  induction l with
+  | nil => cases hb
+  | cons x xs ih =>
+    show (x ⊞ lsum xs) ⊞ a = x ⊞ lsum xs
+    cases hb with
+    | head =>
+      rw [Resource.ResourceSemiring.add_assoc,
+          Resource.ResourceSemiring.add_comm (lsum xs) a,
+          ← Resource.ResourceSemiring.add_assoc, hba]
+    | tail _ h =>
+      rw [Resource.ResourceSemiring.add_assoc, ih h]
+
+/-- With idempotent `⊞`, a term already in a sum can be added again. -/
+theorem lsum_add_of_mem (idem : ∀ a : R, a ⊞ a = a) (l : List R) (a : R)
+    (ha : a ∈ l) : lsum l ⊞ a = lsum l :=
+  lsum_absorb_of_mem l a a ha (idem a)
+
 end Resource.Closure

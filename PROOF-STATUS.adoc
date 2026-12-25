@@ -80,7 +80,9 @@ Next lemmas:
   matPowSum A (n + 1) = matPowSum A n` for `A : Mat n R`. This needs the split,
   `cycle_cut`, `matPow_eq_walkSum`, and the link `walkWeight_eq_openWeight`
   (`walkWeight A i w j = openWeight A i w ⊠ matId (endVertex i w) j`, *proved*
-  2026-12-25, no axioms). What remains is the summation argument itself.
+  2026-12-25, no axioms). Helpers `lsum_absorb_of_mem` and `lsum_add_of_mem` (a sum
+  absorbs whatever one of its terms absorbs) are also proved. What remains is
+  the summation argument itself: not attempted.
 
 Also open: the determinant. `Closure.lean`'s remark that `n` powers suffice
 is a comment, not a theorem.
