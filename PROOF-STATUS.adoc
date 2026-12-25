@@ -12,7 +12,9 @@ type-checked in this environment from what is CI-gated but not re-checked here.
 * Toolchain: **Lean 4 v4.35.0** (pinned in `lean-toolchain`), *no Mathlib*
   dependency (pure core Lean 4).
 * Command: `lake build` after `rm -rf .lake/build` (clean rebuild).
-* Result: **Build completed successfully — 21/21 targets** (2026-11-09, with `HubCeiling`), i.e. every Lean
+* Result: **Build completed successfully (32 jobs)** on 2026-12-25, after `rm -rf .lake/build`,
+  with `TwinBridge`, `MatAlgebra`, `MatIdentity`, `StarFixpoint`, `Walks`, `CycleCut`, `Stabilise`, `StarRight`, `StarLeast`, `FloydWarshall` and `FloydWarshallExamples`; the tree
+  before those eleven modules built with 21 jobs the same day, from a fresh clone. Every Lean
   module type-checks.
 
 Modules (libs `Tropical` + `Resource`):
@@ -27,6 +29,111 @@ Modules (libs `Tropical` + `Resource`):
   measure for `hyperpolymath/squeakwell` rungs R5–R7; built here with
   `lake build`, axiom audit `propext`/`Quot.sound` only, no `sorry`).
 
+Added 2026-12-25 (built here; `#print axioms` on all 106 public theorems of the eleven new modules reports
+at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
+
+* `Resource/TwinBridge.lean` — two refutations. (1) Any map `Tropical → MinPlus`
+  preserving `⊞` and `one` sends every finite grade to `val 0`; the reverse
+  direction sends each to `val 0` or `bot`. So there is no injective bridge:
+  the max-plus and min-plus twins are *not* isomorphic as semirings over ℕ.
+  Open item 2 of `TropicalAdapterPath.lean` (min-max ↔ max-plus on a bounded
+  lattice) is a different pair and is still open.
+  (2) The partial sums of the 1×1 max-plus matrix `[1]` never stabilise, and
+  `matStar [1]` is not a fixed point of `X = I ⊞ A ⊠ X`: `Resource.Closure`'s
+  star does not exist at max-plus with a positive cycle. Both are known results.
+* `Resource/MatAlgebra.lean` — for every resource algebra: finite-sum calculus,
+  `matMul_assoc`, both distributivities, zero annihilation, and the Bellman
+  recurrence `matPowSum A (p+1) = I ⊞ A ⊠ matPowSum A p`. Textbook results.
+* `Resource/MatIdentity.lean` — `lsum_delta` (Kronecker delta sum) and the
+  identity laws `matId_matMul`, `matMul_matId`; `matPow_add` (`A^(p+q) = A^p ⊠ A^q`)
+  and `matPow_succ_right`. With `MatAlgebra`, `Mat n R` is a
+  semiring for every resource algebra. Textbook result.
+
+* `Resource/StarFixpoint.lean` — conditional only: if `matPowSum A (p+1) = matPowSum A p`
+  then the partial sums are constant from `p` on and are a fixed point of
+  `X = I ⊞ A ⊠ X`; at `p = n` this makes `matStar A` that fixed point. The
+  hypothesis itself is *not* proved.
+
+* `Resource/Walks.lean` — `matPow_eq_walkSum`: `(A^p)(i,j)` is the sum of the
+  weights of all length-`p` walks from `i` to `j`, for every resource algebra.
+  Textbook result.
+
+  Also `not_nodup_of_length_gt` (pigeonhole: more than `n` vertices on `n` nodes
+  repeat one), proved without core `List.erase` lemmas, which use `Classical.choice`.
+
+* `Resource/CycleCut.lean` — `cycle_cut`: if a middle segment `c` of a walk
+  returns to its start, then `openWeight (w₁ ++ w₂) ⊞ openWeight (w₁ ++ c ++ w₂)
+  = openWeight (w₁ ++ w₂)`, under the explicit hypothesis `UnitAbsorbs`
+  (`one ⊞ c = one`). No axioms. Textbook result.
+* **Refuted** (`TwinBridge.maxplus_absorb` with `maxplus_powSum_strict`):
+  stabilisation of `matPowSum` under `Closure.Absorb` (`a ⊑ a ⊞ b`) alone.
+  Max-plus satisfies `Absorb` and does not stabilise. Earlier text in this
+  pull request that named `Absorb` as the sufficient hypothesis was wrong; the
+  hypothesis that the proof needs is `UnitAbsorbs`.
+
+* `Resource/CycleCut.lean` also has `exists_cycle_of_not_nodup` (a walk whose
+  vertices `i :: w` are not pairwise distinct contains a non-empty closed
+  segment), `walkWeight_eq_openWeight`, and `lsum_absorb_of_mem`.
+* `Resource/Stabilise.lean` — **stabilisation, proved**:
+  `matPowSum_stabilises : UnitAbsorbs R → matPowSum A (n + 1) = matPowSum A n`
+  for `A : Mat n R`, and `matStar_fixpoint_of_unitAbsorbs :
+  UnitAbsorbs R → matStar A = matAdd matId (matMul A (matStar A))`.
+  No separate idempotence hypothesis: `UnitAbsorbs` implies it
+  (`unitAbsorbs_idem`), so this is slightly stronger than the statement that
+  stood here as unproved. `minplus_unitAbsorbs` and `minmax_unitAbsorbs` show the
+  hypothesis holds at both shipped shortest-path instances, so `matStar` is a
+  fixed point at `MinPlus` and `MinMax`. It fails at max-plus (see the
+  refutation above).
+
+Which standard result this is. It is the classical theorem that, in a
+semiring whose unit is the greatest element of the `⊞`-order (called bounded,
+simple, absorptive or 0-closed in the literature), the Kleene star of an
+`n × n` matrix exists and equals `I ⊞ A ⊞ … ⊞ A^(n-1)`, because only walks
+without a repeated vertex contribute. It is the algebraic fact behind the
+correctness of Bellman–Ford and Floyd–Warshall for non-negative weights
+(Carré 1971; Gondran and Minoux; Mohri 2002). Nothing here is new mathematics.
+What is *not* formalised in the seven modules above: any algorithm, leastness,
+the right-handed equation. Those three are in the four modules below.
+`Closure.lean`'s remark that `n` powers suffice is now a theorem under
+`UnitAbsorbs` only, not for every resource algebra.
+
+Added after that, same day (same build and audit; branch `claude/tropical-closure-2`):
+
+* `Resource/StarRight.lean` — `matPowSum_succ_right` (`S_(p+1) = I ⊞ S_p ⊠ A`,
+  every resource semiring) and `matStar_fixpoint_right`
+  (`matStar A = I ⊞ matStar A ⊠ A` under `UnitAbsorbs`).
+* `Resource/StarLeast.lean` — leastness, each with the hypothesis it needs:
+  `fixpoint_unfold` (none: every solution `X` of `X = I ⊞ A ⊠ X` satisfies
+  `X = S_p ⊞ A^p ⊠ X`); `matStar_le_of_prefixpoint` (idempotent `⊞` only: the
+  star is below every pre-fixed point in the canonical order `M ⊞ N = N`);
+  `matStar_least_fixpoint` (`UnitAbsorbs`: the star is the least solution).
+  **Refuted** without idempotence: `leastness_fails_without_idempotence`, at
+  the linear usage semiring `{0,1,ω}`.
+* `Resource/FloydWarshall.lean` — `floydWarshall`, an executable function
+  (`foldl` of the step `D(i,j) ⊞ D(i,k) ⊠ D(k,j)` over all pivots, from
+  `I ⊞ A`), and `floydWarshall_eq_matStar : UnitAbsorbs R →
+  floydWarshall A = matStar A`. No hypothesis beyond `UnitAbsorbs` was needed.
+  **Refuted** without it: `floydWarshall_ne_matStar_maxplus` (max-plus, `[1]`:
+  the algorithm gives `[2]`, `matStar` gives `[0]`; max-plus is idempotent and
+  satisfies `Closure.Absorb`, so neither of those is enough).
+* `Resource/FloydWarshallExamples.lean` — three evaluated graphs: `g4`
+  (min-plus, one isolated vertex), `empty3` (min-plus, no edges), `b3`
+  (min-max, a sink vertex). Each is checked by `#guard` (the compiled function
+  runs) and by a `decide` theorem against a matrix worked out by hand. A
+  deliberately wrong expectation was rejected by both checks (run once, not
+  kept in the tree).
+
+Which standard results these are: the two unfolding equations and leastness of
+the Kleene star (Kleene; Conway), and the correctness of Floyd–Warshall (Roy
+1959; Floyd 1962; Warshall 1962) in its semiring form (Carré; Lehmann 1977;
+Gondran and Minoux), restricted to semirings whose unit absorbs, where the
+pivot's own star is `one` and drops out of the step. Not new mathematics.
+
+Still *not* formalised (not attempted): the general elimination step with the
+pivot star `D(k,k)*` (needed outside `UnitAbsorbs`); in-place update and
+complexity; Dijkstra; negative weights; a statement in terms of `⊑`-optimal
+paths; the determinant; open item 2 of `TropicalAdapterPath.lean`.
+
 Reproduce:
 [source,sh]
 ----
@@ -34,25 +141,36 @@ Reproduce:
 lake build
 ----
 
-== Isabelle/HOL — present, CI-gated, NOT re-verified here
+== Isabelle/HOL — present, NOT built in CI, NOT re-verified here
 
-Nine theories form the `Tropical_Semirings` session: `Tropical.thy`,
-`Tropical_v2.thy`, `Tropical_Matrices_{Clean,Full}.thy`, `Tropical_Determinants.thy`,
-`Tropical_Kleene.thy`, `Tropical_Ordinal.thy`, `Tropical_Ordinal_Bridge.thy`,
-`Tropical_CNO.thy`.
+Nine theory files are present, but `ROOT` puts only five in the
+`Tropical_Semirings` session: `Tropical_v2`, `Tropical_Matrices_Full`,
+`Tropical_Kleene`, `Tropical_CNO`, `Tropical_Determinants`. The other four
+(`Tropical.thy`, `Tropical_Matrices_Clean.thy`, `Tropical_Ordinal.thy`,
+`Tropical_Ordinal_Bridge.thy`) are imported by no session theory, so
+`isabelle build` would not check them (corrected 2026-12-25; this file used
+to say all nine form the session).
 
-* CI-gated via `just isabelle-build` (the `isabelle build -D . -v Tropical_Semirings`
-  session) + `just check-sorry`. Text inspection in this environment confirms
+Duplicates (nothing deleted): `Tropical_v2.thy` is canonical over
+`Tropical.thy`, and `Tropical_Matrices_Full.thy` (62 lemmas, imported by
+`Tropical_Kleene` and `Tropical_Determinants`) is canonical over
+`Tropical_Matrices_Clean.thy` (44 lemmas, every lemma name marked `_c` or
+`_clean`, imported by nothing). There is no `Tropical_Matrices_v2`.
+
+* Checked only by the local recipes `just isabelle-build` (the `isabelle build -D . -v Tropical_Semirings`
+  session) + `just check-sorry`; no workflow under `.github/workflows` runs
+  Isabelle (grep, 2026-12-25), so this is *not* CI-gated. Text inspection in this environment confirms
   **zero `sorry` and zero `oops` commands** across all 9 theories. (A Hypatia
   `isabelle_oops` finding on `Tropical_Ordinal.thy` is a *false positive*: it matches
   a descriptive **comment** at line 15 — "obligations marked with `oops` are the ones
   we want ECHIDNA to evaluate" — not an actual `oops` command; the obligations it
   describes were subsequently closed. Note `oops` ≠ `sorry`, so `check-sorry` alone
   would not catch an `oops` were one present.)
-* **NOT re-verified in this environment** — Isabelle is a multi-GB toolchain not
-  installed here. The Lean side above *was* reproduced; the Isabelle completeness
-  rests on the in-file claims + CI + the marker text-scan above, not on an Isabelle
-  run performed here.
+* **NOT re-verified in this environment** — on 2026-12-25 the Isabelle2025
+  download was refused (HTTP error after redirect), so the build was *not run*.
+  The Lean side above *was* reproduced; the Isabelle completeness
+  rests on the in-file claims + the marker text-scan above, not on an Isabelle
+  run performed here or in CI.
 
 == Honest scope
 
@@ -64,3 +182,23 @@ Nine theories form the `Tropical_Semirings` session: `Tropical.thy`,
   its own development.
 * `Resource/EchoBridge.lean` is an echo-free residue-measure bridge (no dependency
   on the `echo-types` Agda kernel; the relationship is at the design level).
+
+== M-2 — named review obligation (recorded 2026-12-25)
+
+M-2 is the correspondence between `tAdd`/`tMul` in `TropicalSessionTypes.lean`
+and the Agda `MaxPlus` instance in `hyperpolymath/resource-algebra`
+(`src/ResourceAlgebra/Instances/MaxPlus.agda`). Any change to `tAdd` or
+`tMul` on either side reopens it.
+
+* Checked against resource-algebra commit `bae8e5bf41274b88862f251845546340aa983e76`.
+  There, `verification/bridges/tropical-types/TropicalBridge.lean` states the
+  correspondence as a Lean isomorphism, and `scripts/check-lean-bridge.sh` pins
+  this repository at `f2e465c966d14d4986dfc492875cc54653d9751e`.
+* `TropicalSessionTypes.lean` has the same git blob id
+  (`7811904b8a05e86b320b9f8341b36b91ddcb1a5b`) at that pin and at the commit
+  that added this section, so the file the bridge reads is unchanged.
+* The bridge script itself was *not run* here. The two definitions were also
+  compared by reading: same carrier, same clauses, zero `bot`, unit `val 0`.
+* The statement under "Honest scope" that cross-prover equivalence is not
+  mechanically established is true of this repository's Lean and Isabelle. For
+  max-plus against the Agda instance, resource-algebra carries the bridge above.

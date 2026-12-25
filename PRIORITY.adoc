@@ -34,3 +34,11 @@ Tropical_Matrices_Clean.thy:24:  All proofs are complete — zero @{text sorry}.
 Tropical_CNO.thy:29:  All sorry placeholders have been closed.
 Tropical_Kleene.thy:663:  All proofs are complete — zero @{text sorry}.
 ----
+
+== Note, 2026-12-25
+
+A grep of the Lean sources finds no `sorry` (the "one Lean `sorry`" of
+priority 1 is no longer present), and `lake build` passes. The Isabelle
+census above is a text scan only: Isabelle was not run, and no workflow runs
+it. Priority 3 is done: M-2 is recorded in PROOF-STATUS.adoc. New Lean
+results and what remains open are listed in PROOF-STATUS.adoc.

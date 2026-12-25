@@ -15,6 +15,17 @@ import Resource.Conformance
 import Resource.Bridge
 import Resource.Closure
 import Resource.HubCeiling
+import Resource.TwinBridge
+import Resource.MatAlgebra
+import Resource.MatIdentity
+import Resource.StarFixpoint
+import Resource.Walks
+import Resource.CycleCut
+import Resource.Stabilise
+import Resource.StarRight
+import Resource.StarLeast
+import Resource.FloydWarshall
+import Resource.FloydWarshallExamples
 
 /-!
   # `Resource` — the resource-grade axis (aggregator)
