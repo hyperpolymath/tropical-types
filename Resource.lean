@@ -23,6 +23,7 @@ import Resource.Walks
 import Resource.CycleCut
 import Resource.Stabilise
 import Resource.StarRight
+import Resource.StarLeast
 
 /-!
   # `Resource` — the resource-grade axis (aggregator)
