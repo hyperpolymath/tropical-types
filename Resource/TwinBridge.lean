@@ -105,3 +105,60 @@ theorem no_injective_twin_bridge' (g : MinPlus → Tropical)
     | inr h2 => cases hinj _ _ (h1.trans h2.symm)
 
 end Resource.TwinBridge
+
+namespace Resource.TwinBridge
+
+open Hyperpolymath.Tropical
+open Resource.Closure
+
+/-- The `1 × 1` max-plus matrix `[1]`: a single node with a self-loop of
+    positive weight. -/
+def loop1 : Mat 1 Tropical := fun _ _ => .val 1
+
+/-- `[1]^p = [p]` at max-plus. -/
+theorem matPow_loop1 (p : Nat) (i j : Fin 1) : matPow loop1 p i j = .val p := by
+  induction p generalizing i j with
+  | zero =>
+    have hij : i = j := Fin.ext (by omega)
+    show (if i = j then (Tropical.val 0) else Tropical.bot) = Tropical.val 0
+    simp [hij]
+  | succ p ih =>
+    show tAdd (tMul (loop1 i ⟨0, Nat.succ_pos 0⟩) (matPow loop1 p ⟨0, Nat.succ_pos 0⟩ j))
+        Tropical.bot = Tropical.val (p + 1)
+    rw [ih]
+    simp [loop1, tMul, tAdd]
+    omega
+
+/-- The truncated star of `[1]` at stage `p + 1` is `[p]`. -/
+theorem matPowSum_loop1 (p : Nat) (i j : Fin 1) :
+    matPowSum loop1 (p + 1) i j = .val p := by
+  induction p with
+  | zero =>
+    show tAdd (matPow loop1 0 i j) Tropical.bot = Tropical.val 0
+    rw [matPow_loop1]; rfl
+  | succ p ih =>
+    show tAdd (matPow loop1 (p + 1) i j) (matPowSum loop1 (p + 1) i j) = Tropical.val (p + 1)
+    rw [matPow_loop1, ih]
+    simp [tAdd]
+
+/-- **No Kleene star at max-plus with a positive cycle.**  The partial sums
+    `I ⊞ A ⊞ … ⊞ A^p` of `[1]` are pairwise distinct, so no finite truncation
+    (in particular not `matStar`, which stops at `n`) is a fixed point. -/
+theorem maxplus_powSum_strict (p q : Nat) (h : p ≠ q) :
+    matPowSum loop1 (p + 1) ≠ matPowSum loop1 (q + 1) := by
+  intro e
+  have := congrFun (congrFun e ⟨0, Nat.succ_pos 0⟩) ⟨0, Nat.succ_pos 0⟩
+  rw [matPowSum_loop1, matPowSum_loop1] at this
+  cases this
+  exact h rfl
+
+/-- In particular `matStar [1]` is not closed under one more unfolding:
+    `I ⊞ A ⊠ A* ≠ A*`. -/
+theorem maxplus_star_not_fixpoint :
+    matAdd matId (matMul loop1 (matStar loop1)) ≠ matStar loop1 := by
+  intro e
+  have := congrFun (congrFun e ⟨0, Nat.succ_pos 0⟩) ⟨0, Nat.succ_pos 0⟩
+  revert this
+  decide
+
+end Resource.TwinBridge
