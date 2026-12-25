@@ -185,3 +185,45 @@ theorem matPowSum_eq_matStar (hab : UnitAbsorbs R) {n : Nat} (A : Mat n R) (k : 
 
 end Resource.Closure
 
+namespace Resource.Closure.Witness
+
+open scoped Resource.ResourceSemiring Resource.ResourceAlgebra
+open Resource.Closure
+
+section MinPlus
+open Resource.Instances.MinPlus
+
+/-- The unit absorbs at min-plus: `min 0 c = 0` (costs are non-negative). -/
+theorem minplus_unitAbsorbs : UnitAbsorbs MinPlus := by
+  intro c
+  show MinPlus.add (.val 0) c = .val 0
+  cases c with
+  | top => rfl
+  | val k => exact congrArg MinPlus.val (Nat.zero_min k)
+
+/-- All-pairs least cost: the star of any min-plus matrix is a fixed point. -/
+theorem minplus_star_fixpoint {n : Nat} (A : Mat n MinPlus) :
+    matStar A = matAdd matId (matMul A (matStar A)) :=
+  matStar_fixpoint_of_unitAbsorbs minplus_unitAbsorbs A
+
+end MinPlus
+
+section MinMax
+open Resource.Instances.MinMax
+
+/-- The unit absorbs at min-max. -/
+theorem minmax_unitAbsorbs : UnitAbsorbs MinMax := by
+  intro c
+  show MinMax.add (.val 0) c = .val 0
+  cases c with
+  | top => rfl
+  | val k => exact congrArg MinMax.val (Nat.zero_min k)
+
+/-- All-pairs bottleneck: the star of any min-max matrix is a fixed point. -/
+theorem minmax_star_fixpoint {n : Nat} (A : Mat n MinMax) :
+    matStar A = matAdd matId (matMul A (matStar A)) :=
+  matStar_fixpoint_of_unitAbsorbs minmax_unitAbsorbs A
+
+end MinMax
+
+end Resource.Closure.Witness
