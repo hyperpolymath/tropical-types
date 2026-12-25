@@ -15,6 +15,7 @@ import Resource.Conformance
 import Resource.Bridge
 import Resource.Closure
 import Resource.HubCeiling
+import Resource.TwinBridge
 
 /-!
   # `Resource` — the resource-grade axis (aggregator)
