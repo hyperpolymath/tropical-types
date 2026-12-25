@@ -13,10 +13,10 @@ import Resource.MatIdentity
   `S = I ⊞ A ⊠ S`.  Consequently, if they repeat at `p = n`, `matStar A` is
   that fixed point.  Textbook (Kleene iteration reaching a fixed point).
 
-  NOT proved: that the hypothesis holds at `p = n` under `Absorb`
+  NOT proved: that the hypothesis holds at `p = n` when the unit absorbs
   (`one ⊞ a = one`).  What is missing is the walks argument: `matPow A n i j`
   is a sum of weights of length-`n` walks, each such walk on `n` nodes repeats
-  a node (pigeonhole), and under `Absorb` removing the cycle gives a shorter
+  a node (pigeonhole), and then removing the cycle gives a shorter
   walk that absorbs it.  Neither the walks characterisation of `matPow` nor
   the pigeonhole step is formalised here.  Note also that the equation needs
   antisymmetry of `⊑` (or idempotent `⊞` with the canonical order); with a

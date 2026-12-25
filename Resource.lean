@@ -20,6 +20,7 @@ import Resource.MatAlgebra
 import Resource.MatIdentity
 import Resource.StarFixpoint
 import Resource.Walks
+import Resource.CycleCut
 
 /-!
   # `Resource` — the resource-grade axis (aggregator)
