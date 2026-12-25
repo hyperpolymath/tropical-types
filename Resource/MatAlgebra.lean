@@ -23,7 +23,7 @@ import Resource.Closure
     `X ↦ I ⊞ A ⊠ X` started from `0`.
 
   All of this is textbook semiring matrix theory (Gondran–Minoux, *Graphs,
-  Dioids and Semirings*, 2008, ch. 4; Carré 1971); it is new only as a
+  Dioids and Semirings*, 2008; Carré 1971); it is new only as a
   dependency-free Lean 4 development against this interface.
 
   Not proved here (next step): the identity laws `matId ⊠ A = A = A ⊠ matId`

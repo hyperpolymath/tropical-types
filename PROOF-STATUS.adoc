@@ -36,7 +36,8 @@ at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
   preserving `⊞` and `one` sends every finite grade to `val 0`; the reverse
   direction sends each to `val 0` or `bot`. So there is no injective bridge:
   the max-plus and min-plus twins are *not* isomorphic as semirings over ℕ.
-  This closes open item 2 of `TropicalAdapterPath.lean` by refutation.
+  Open item 2 of `TropicalAdapterPath.lean` (min-max ↔ max-plus on a bounded
+  lattice) is a different pair and is still open.
   (2) The partial sums of the 1×1 max-plus matrix `[1]` never stabilise, and
   `matStar [1]` is not a fixed point of `X = I ⊞ A ⊠ X`: `Resource.Closure`'s
   star does not exist at max-plus with a positive cycle. Both are known results.

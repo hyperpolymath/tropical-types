@@ -29,8 +29,9 @@ import Resource.Instances.MaxPlus
   (`ℤ` or `ℝ`), or a bounded carrier `[0, maxGrade]` with `g ↦ maxGrade − g`
   (which preserves the lattice operations but not `+`).  Both facts are
   folklore in the tropical literature (e.g. Butkovič, *Max-linear Systems*,
-  2010, §1.1); the statement for these exact carriers is recorded here so the
-  open item is closed by proof rather than by comment.
+  2010); the statement for these exact carriers is recorded here so the
+  limit is a theorem rather than a comment.  The open item itself concerns
+  the *min-max* structure and `g ↦ maxGrade − g`; it is not closed here.
 
   * `maxplus_powSum_strict`: the truncated star `matPowSum` of the `1 × 1`
     max-plus matrix `[1]` never stabilises (entry `p` at stage `p + 1`), so the
