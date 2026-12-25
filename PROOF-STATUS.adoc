@@ -102,3 +102,23 @@ Duplicates (nothing deleted): `Tropical_v2.thy` is canonical over
   its own development.
 * `Resource/EchoBridge.lean` is an echo-free residue-measure bridge (no dependency
   on the `echo-types` Agda kernel; the relationship is at the design level).
+
+== M-2 — named review obligation (recorded 2026-12-25)
+
+M-2 is the correspondence between `tAdd`/`tMul` in `TropicalSessionTypes.lean`
+and the Agda `MaxPlus` instance in `hyperpolymath/resource-algebra`
+(`src/ResourceAlgebra/Instances/MaxPlus.agda`). Any change to `tAdd` or
+`tMul` on either side reopens it.
+
+* Checked against resource-algebra commit `bae8e5bf41274b88862f251845546340aa983e76`.
+  There, `verification/bridges/tropical-types/TropicalBridge.lean` states the
+  correspondence as a Lean isomorphism, and `scripts/check-lean-bridge.sh` pins
+  this repository at `f2e465c966d14d4986dfc492875cc54653d9751e`.
+* `TropicalSessionTypes.lean` has the same git blob id
+  (`7811904b8a05e86b320b9f8341b36b91ddcb1a5b`) at that pin and at the commit
+  that added this section, so the file the bridge reads is unchanged.
+* The bridge script itself was *not run* here. The two definitions were also
+  compared by reading: same carrier, same clauses, zero `bot`, unit `val 0`.
+* The statement under "Honest scope" that cross-prover equivalence is not
+  mechanically established is true of this repository's Lean and Isabelle. For
+  max-plus against the Agda instance, resource-algebra carries the bridge above.
