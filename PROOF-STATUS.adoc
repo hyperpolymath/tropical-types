@@ -12,9 +12,9 @@ type-checked in this environment from what is CI-gated but not re-checked here.
 * Toolchain: **Lean 4 v4.35.0** (pinned in `lean-toolchain`), *no Mathlib*
   dependency (pure core Lean 4).
 * Command: `lake build` after `rm -rf .lake/build` (clean rebuild).
-* Result: **Build completed successfully (24 jobs)** on 2026-12-25, from a fresh
-  clone with no `.lake` directory, with `TwinBridge`, `MatAlgebra` and `MatIdentity`; the tree
-  before those three modules built with 21 jobs the same day. Every Lean
+* Result: **Build completed successfully (25 jobs)** on 2026-12-25, from a fresh
+  clone with no `.lake` directory, with `TwinBridge`, `MatAlgebra`, `MatIdentity` and `StarFixpoint`; the tree
+  before those four modules built with 21 jobs the same day. Every Lean
   module type-checks.
 
 Modules (libs `Tropical` + `Resource`):
@@ -29,7 +29,7 @@ Modules (libs `Tropical` + `Resource`):
   measure for `hyperpolymath/squeakwell` rungs R5–R7; built here with
   `lake build`, axiom audit `propext`/`Quot.sound` only, no `sorry`).
 
-Added 2026-12-25 (built here; `#print axioms` on the theorems of all three modules reports
+Added 2026-12-25 (built here; `#print axioms` on the theorems of all four modules reports
 at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
 
 * `Resource/TwinBridge.lean` — two refutations. (1) Any map `Tropical → MinPlus`
@@ -49,7 +49,12 @@ at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
   and `matPow_succ_right`. With `MatAlgebra`, `Mat n R` is a
   semiring for every resource algebra. Textbook result.
 
-Still open in Lean (not attempted): stabilisation of
+* `Resource/StarFixpoint.lean` — conditional only: if `matPowSum A (p+1) = matPowSum A p`
+  then the partial sums are constant from `p` on and are a fixed point of
+  `X = I ⊞ A ⊠ X`; at `p = n` this makes `matStar A` that fixed point. The
+  hypothesis itself is *not* proved under `Absorb`.
+
+Still open in Lean: unconditional stabilisation of
 `matPowSum` under `Absorb` (so that `matStar` is a fixed point); the walks
 characterisation of `matPow`; the determinant. `Closure.lean`'s remark that
 `n` powers suffice is a comment, not a theorem.
