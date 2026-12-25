@@ -16,6 +16,7 @@ import Resource.Bridge
 import Resource.Closure
 import Resource.HubCeiling
 import Resource.TwinBridge
+import Resource.MatAlgebra
 
 /-!
   # `Resource` — the resource-grade axis (aggregator)
