@@ -71,11 +71,12 @@ at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
   pull request that named `Absorb` as the sufficient hypothesis was wrong; the
   hypothesis that the proof needs is `UnitAbsorbs`.
 
-Still open in Lean, *UNPROVED* (statements only, not checked by Lean):
+Next lemmas:
 
-. Split at a repeat: `¬ (i :: w).Nodup → ∃ w₁ c w₂, w = w₁ ++ (c ++ w₂) ∧ c ≠ [] ∧
+* Split at a repeat, *proved* 2026-12-25 (`CycleCut.exists_cycle_of_not_nodup`, axiom
+  `propext` only): `¬ (i :: w).Nodup → ∃ w₁ c w₂, w = w₁ ++ (c ++ w₂) ∧ c ≠ [] ∧
   endVertex (endVertex i w₁) c = endVertex i w₁`.
-. Stabilisation: `UnitAbsorbs R → (∀ a : R, a ⊞ a = a) →
+* Stabilisation, *UNPROVED* (statement only, not checked by Lean): `UnitAbsorbs R → (∀ a : R, a ⊞ a = a) →
   matPowSum A (n + 1) = matPowSum A n` for `A : Mat n R`. This needs the split,
   `cycle_cut`, `matPow_eq_walkSum`, and a link between `walkWeight` (with its
   endpoint delta) and `openWeight`, also unproved.

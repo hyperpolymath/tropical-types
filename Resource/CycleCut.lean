@@ -14,6 +14,8 @@ import Resource.Walks
 
   * `absorb_cycle`: under `UnitAbsorbs`, `x ⊠ y ⊞ x ⊠ (c ⊠ y) = x ⊠ y`.
   * `openWeight_append`: the weight of a concatenated walk is the product.
+  * `exists_cycle_of_not_nodup`: a walk whose vertices are not pairwise
+    distinct contains a non-empty closed segment.
   * `cycle_cut`: if the middle segment `c` of the walk `w₁ ++ c ++ w₂` returns
     to where it started, then under `UnitAbsorbs` the shorter walk `w₁ ++ w₂`
     absorbs it: `openWeight (w₁ ++ w₂) ⊞ openWeight (w₁ ++ c ++ w₂)
@@ -79,5 +81,50 @@ theorem cycle_cut (hab : UnitAbsorbs R) {n : Nat} (A : Mat n R) (i : Fin n)
   rw [openWeight_append A i w₁ w₂, openWeight_append A i w₁ (c ++ w₂),
       openWeight_append A (endVertex i w₁) c w₂, hc]
   exact absorb_cycle hab _ _ _
+
+/-- A walk that ends by stepping to `a` ends at `a`. -/
+theorem endVertex_snoc {n : Nat} (i : Fin n) (l : List (Fin n)) (a : Fin n) :
+    endVertex i (l ++ [a]) = a := by
+  induction l generalizing i with
+  | nil => rfl
+  | cons k ks ih => exact ih k
+
+/-- A list with a duplicate splits around two occurrences of one element. -/
+theorem exists_dup_split {α : Type u} [DecidableEq α] :
+    ∀ l : List α, ¬ l.Nodup →
+      ∃ a l₁ l₂ l₃, l = l₁ ++ (a :: (l₂ ++ (a :: l₃))) := by
+  intro l
+  induction l with
+  | nil => intro h; exact absurd List.nodup_nil h
+  | cons x xs ih =>
+    intro h
+    by_cases hx : x ∈ xs
+    · obtain ⟨s, t, rfl⟩ := List.append_of_mem hx
+      exact ⟨x, [], s, t, rfl⟩
+    · have hxs : ¬ xs.Nodup := fun hnd => h (List.nodup_cons.mpr ⟨hx, hnd⟩)
+      obtain ⟨a, l₁, l₂, l₃, e⟩ := ih hxs
+      exact ⟨a, x :: l₁, l₂, l₃, by rw [e]; rfl⟩
+
+/-- **Split at a repeat.**  If the vertices `i :: w` of a walk are not pairwise
+    distinct, the walk contains a non-empty closed segment `c`. -/
+theorem exists_cycle_of_not_nodup {n : Nat} (i : Fin n) (w : List (Fin n))
+    (h : ¬ (i :: w).Nodup) :
+    ∃ w₁ c w₂, w = w₁ ++ (c ++ w₂) ∧ c ≠ [] ∧
+      endVertex (endVertex i w₁) c = endVertex i w₁ := by
+  obtain ⟨a, l₁, l₂, l₃, e⟩ := exists_dup_split (i :: w) h
+  cases l₁ with
+  | nil =>
+    injection e with hi hw
+    refine ⟨[], l₂ ++ [a], l₃, ?_, ?_, ?_⟩
+    · rw [hw, List.nil_append, List.append_assoc]; rfl
+    · intro hc; cases l₂ <;> cases hc
+    · show endVertex i (l₂ ++ [a]) = i
+      rw [endVertex_snoc, hi]
+  | cons y l₁' =>
+    injection e with _ hw
+    refine ⟨l₁' ++ [a], l₂ ++ [a], l₃, ?_, ?_, ?_⟩
+    · rw [hw, List.append_assoc, List.append_assoc]; rfl
+    · intro hc; cases l₂ <;> cases hc
+    · rw [endVertex_snoc, endVertex_snoc]
 
 end Resource.Closure
