@@ -78,8 +78,9 @@ Next lemmas:
   endVertex (endVertex i w₁) c = endVertex i w₁`.
 * Stabilisation, *UNPROVED* (statement only, not checked by Lean): `UnitAbsorbs R → (∀ a : R, a ⊞ a = a) →
   matPowSum A (n + 1) = matPowSum A n` for `A : Mat n R`. This needs the split,
-  `cycle_cut`, `matPow_eq_walkSum`, and a link between `walkWeight` (with its
-  endpoint delta) and `openWeight`, also unproved.
+  `cycle_cut`, `matPow_eq_walkSum`, and the link `walkWeight_eq_openWeight`
+  (`walkWeight A i w j = openWeight A i w ⊠ matId (endVertex i w) j`, *proved*
+  2026-12-25, no axioms). What remains is the summation argument itself.
 
 Also open: the determinant. `Closure.lean`'s remark that `n` powers suffice
 is a comment, not a theorem.

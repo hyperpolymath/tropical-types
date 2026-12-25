@@ -127,4 +127,16 @@ theorem exists_cycle_of_not_nodup {n : Nat} (i : Fin n) (w : List (Fin n))
     · intro hc; cases l₂ <;> cases hc
     · rw [endVertex_snoc, endVertex_snoc]
 
+/-- **Link between the two weights.**  The endpoint-constrained weight is the
+    open weight times the delta at the walk's end vertex. -/
+theorem walkWeight_eq_openWeight {n : Nat} (A : Mat n R) (i : Fin n)
+    (w : List (Fin n)) (j : Fin n) :
+    walkWeight A i w j = openWeight A i w ⊠ matId (endVertex i w) j := by
+  induction w generalizing i with
+  | nil => exact (Resource.ResourceSemiring.one_mul _).symm
+  | cons k ks ih =>
+    show A i k ⊠ walkWeight A k ks j
+       = (A i k ⊠ openWeight A k ks) ⊠ matId (endVertex k ks) j
+    rw [ih, Resource.ResourceSemiring.mul_assoc]
+
 end Resource.Closure
