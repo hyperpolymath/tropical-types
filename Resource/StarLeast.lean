@@ -170,3 +170,24 @@ theorem matStar_least_fixpoint (hab : UnitAbsorbs R) {n : Nat} (A : Mat n R) :
 
 end Resource.Closure
 
+namespace Resource.Closure.Witness
+
+open Resource.Closure
+open Resource.Instances (Linear)
+
+/-- **Idempotence cannot be dropped.**  At the linear usage semiring
+    `{0,1,ω}` (where `1 ⊞ 1 = ω`), the `1 × 1` zero matrix has the solution
+    `X = I` of `X = I ⊞ A ⊠ X`, yet `matStar A ⊞ X ≠ X`. -/
+theorem leastness_fails_without_idempotence :
+    ∃ (A X : Mat 1 Linear), X = matAdd matId (matMul A X) ∧ ¬ MatLe (matStar A) X := by
+  refine ⟨matZero, matId, ?_, ?_⟩
+  · funext i j
+    have hi : i = ⟨0, Nat.succ_pos 0⟩ := Fin.ext (by omega)
+    have hj : j = ⟨0, Nat.succ_pos 0⟩ := Fin.ext (by omega)
+    rw [hi, hj]; decide
+  · intro h
+    have := congrFun (congrFun h ⟨0, Nat.succ_pos 0⟩) ⟨0, Nat.succ_pos 0⟩
+    revert this
+    decide
+
+end Resource.Closure.Witness
