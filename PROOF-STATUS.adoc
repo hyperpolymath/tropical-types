@@ -12,7 +12,9 @@ type-checked in this environment from what is CI-gated but not re-checked here.
 * Toolchain: **Lean 4 v4.35.0** (pinned in `lean-toolchain`), *no Mathlib*
   dependency (pure core Lean 4).
 * Command: `lake build` after `rm -rf .lake/build` (clean rebuild).
-* Result: **Build completed successfully — 21/21 targets** (2026-11-09, with `HubCeiling`), i.e. every Lean
+* Result: **Build completed successfully (23 jobs)** on 2026-12-25, from a fresh
+  clone with no `.lake` directory, with `TwinBridge` and `MatAlgebra`; the tree
+  before those two modules built with 21 jobs the same day. Every Lean
   module type-checks.
 
 Modules (libs `Tropical` + `Resource`):
@@ -27,6 +29,26 @@ Modules (libs `Tropical` + `Resource`):
   measure for `hyperpolymath/squeakwell` rungs R5–R7; built here with
   `lake build`, axiom audit `propext`/`Quot.sound` only, no `sorry`).
 
+Added 2026-12-25 (built here; `#print axioms` on the theorems of both modules reports
+at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
+
+* `Resource/TwinBridge.lean` — two refutations. (1) Any map `Tropical → MinPlus`
+  preserving `⊞` and `one` sends every finite grade to `val 0`; the reverse
+  direction sends each to `val 0` or `bot`. So there is no injective bridge:
+  the max-plus and min-plus twins are *not* isomorphic as semirings over ℕ.
+  This closes open item 2 of `TropicalAdapterPath.lean` by refutation.
+  (2) The partial sums of the 1×1 max-plus matrix `[1]` never stabilise, and
+  `matStar [1]` is not a fixed point of `X = I ⊞ A ⊠ X`: `Resource.Closure`'s
+  star does not exist at max-plus with a positive cycle. Both are known results.
+* `Resource/MatAlgebra.lean` — for every resource algebra: finite-sum calculus,
+  `matMul_assoc`, both distributivities, zero annihilation, and the Bellman
+  recurrence `matPowSum A (p+1) = I ⊞ A ⊠ matPowSum A p`. Textbook results.
+
+Still open in Lean (not attempted): `matId` identity laws; stabilisation of
+`matPowSum` under `Absorb` (so that `matStar` is a fixed point); the walks
+characterisation of `matPow`; the determinant. `Closure.lean`'s remark that
+`n` powers suffice is a comment, not a theorem.
+
 Reproduce:
 [source,sh]
 ----
@@ -34,25 +56,36 @@ Reproduce:
 lake build
 ----
 
-== Isabelle/HOL — present, CI-gated, NOT re-verified here
+== Isabelle/HOL — present, NOT built in CI, NOT re-verified here
 
-Nine theories form the `Tropical_Semirings` session: `Tropical.thy`,
-`Tropical_v2.thy`, `Tropical_Matrices_{Clean,Full}.thy`, `Tropical_Determinants.thy`,
-`Tropical_Kleene.thy`, `Tropical_Ordinal.thy`, `Tropical_Ordinal_Bridge.thy`,
-`Tropical_CNO.thy`.
+Nine theory files are present, but `ROOT` puts only five in the
+`Tropical_Semirings` session: `Tropical_v2`, `Tropical_Matrices_Full`,
+`Tropical_Kleene`, `Tropical_CNO`, `Tropical_Determinants`. The other four
+(`Tropical.thy`, `Tropical_Matrices_Clean.thy`, `Tropical_Ordinal.thy`,
+`Tropical_Ordinal_Bridge.thy`) are imported by no session theory, so
+`isabelle build` would not check them (corrected 2026-12-25; this file used
+to say all nine form the session).
 
-* CI-gated via `just isabelle-build` (the `isabelle build -D . -v Tropical_Semirings`
-  session) + `just check-sorry`. Text inspection in this environment confirms
+Duplicates (nothing deleted): `Tropical_v2.thy` is canonical over
+`Tropical.thy`, and `Tropical_Matrices_Full.thy` (62 lemmas, imported by
+`Tropical_Kleene` and `Tropical_Determinants`) is canonical over
+`Tropical_Matrices_Clean.thy` (44 lemmas, every lemma name marked `_c` or
+`_clean`, imported by nothing). There is no `Tropical_Matrices_v2`.
+
+* Checked only by the local recipes `just isabelle-build` (the `isabelle build -D . -v Tropical_Semirings`
+  session) + `just check-sorry`; no workflow under `.github/workflows` runs
+  Isabelle (grep, 2026-12-25), so this is *not* CI-gated. Text inspection in this environment confirms
   **zero `sorry` and zero `oops` commands** across all 9 theories. (A Hypatia
   `isabelle_oops` finding on `Tropical_Ordinal.thy` is a *false positive*: it matches
   a descriptive **comment** at line 15 — "obligations marked with `oops` are the ones
   we want ECHIDNA to evaluate" — not an actual `oops` command; the obligations it
   describes were subsequently closed. Note `oops` ≠ `sorry`, so `check-sorry` alone
   would not catch an `oops` were one present.)
-* **NOT re-verified in this environment** — Isabelle is a multi-GB toolchain not
-  installed here. The Lean side above *was* reproduced; the Isabelle completeness
-  rests on the in-file claims + CI + the marker text-scan above, not on an Isabelle
-  run performed here.
+* **NOT re-verified in this environment** — on 2026-12-25 the Isabelle2025
+  download was refused (HTTP error after redirect), so the build was *not run*.
+  The Lean side above *was* reproduced; the Isabelle completeness
+  rests on the in-file claims + the marker text-scan above, not on an Isabelle
+  run performed here or in CI.
 
 == Honest scope
 

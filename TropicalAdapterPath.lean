@@ -50,7 +50,10 @@ import Init
      prove the optimal-path property for the foldl-min formulation.
      Full graph-algorithmic Dijkstra correctness (generalised to arbitrary graphs)
      remains future work; the classical result is Mohri 2002.
-  2. Formalise the order-reversing isomorphism explicitly as a semiring
+  2. **SETTLED 2026-12-25 by refutation** (`Resource/TwinBridge.lean`): over ℕ no
+     injective `⊞`-and-`one`-preserving map exists between max-plus and
+     min-plus, so there is no such isomorphism. Original item: formalise the
+     order-reversing isomorphism explicitly as a semiring
      homomorphism (not just stated in comments).
   3. Connect to `TropicalSessionTypes.lean` CommSemiring instance directly
      by constructing a functor between the two structures in Lean.
