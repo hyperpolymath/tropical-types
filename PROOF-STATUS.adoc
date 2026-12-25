@@ -12,9 +12,9 @@ type-checked in this environment from what is CI-gated but not re-checked here.
 * Toolchain: **Lean 4 v4.35.0** (pinned in `lean-toolchain`), *no Mathlib*
   dependency (pure core Lean 4).
 * Command: `lake build` after `rm -rf .lake/build` (clean rebuild).
-* Result: **Build completed successfully (27 jobs)** on 2026-12-25, from a fresh
-  clone with no `.lake` directory, with `TwinBridge`, `MatAlgebra`, `MatIdentity`, `StarFixpoint`, `Walks` and `CycleCut`; the tree
-  before those six modules built with 21 jobs the same day. Every Lean
+* Result: **Build completed successfully (28 jobs)** on 2026-12-25, after `rm -rf .lake/build`,
+  with `TwinBridge`, `MatAlgebra`, `MatIdentity`, `StarFixpoint`, `Walks`, `CycleCut` and `Stabilise`; the tree
+  before those seven modules built with 21 jobs the same day, from a fresh clone. Every Lean
   module type-checks.
 
 Modules (libs `Tropical` + `Resource`):
@@ -29,7 +29,7 @@ Modules (libs `Tropical` + `Resource`):
   measure for `hyperpolymath/squeakwell` rungs R5–R7; built here with
   `lake build`, axiom audit `propext`/`Quot.sound` only, no `sorry`).
 
-Added 2026-12-25 (built here; `#print axioms` on the theorems of all six modules reports
+Added 2026-12-25 (built here; `#print axioms` on all 61 public theorems of the seven modules reports
 at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
 
 * `Resource/TwinBridge.lean` — two refutations. (1) Any map `Tropical → MinPlus`
@@ -71,21 +71,35 @@ at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
   pull request that named `Absorb` as the sufficient hypothesis was wrong; the
   hypothesis that the proof needs is `UnitAbsorbs`.
 
-Next lemmas:
+* `Resource/CycleCut.lean` also has `exists_cycle_of_not_nodup` (a walk whose
+  vertices `i :: w` are not pairwise distinct contains a non-empty closed
+  segment), `walkWeight_eq_openWeight`, and `lsum_absorb_of_mem`.
+* `Resource/Stabilise.lean` — **stabilisation, proved**:
+  `matPowSum_stabilises : UnitAbsorbs R → matPowSum A (n + 1) = matPowSum A n`
+  for `A : Mat n R`, and `matStar_fixpoint_of_unitAbsorbs :
+  UnitAbsorbs R → matStar A = matAdd matId (matMul A (matStar A))`.
+  No separate idempotence hypothesis: `UnitAbsorbs` implies it
+  (`unitAbsorbs_idem`), so this is slightly stronger than the statement that
+  stood here as unproved. `minplus_unitAbsorbs` and `minmax_unitAbsorbs` show the
+  hypothesis holds at both shipped shortest-path instances, so `matStar` is a
+  fixed point at `MinPlus` and `MinMax`. It fails at max-plus (see the
+  refutation above).
 
-* Split at a repeat, *proved* 2026-12-25 (`CycleCut.exists_cycle_of_not_nodup`, axiom
-  `propext` only): `¬ (i :: w).Nodup → ∃ w₁ c w₂, w = w₁ ++ (c ++ w₂) ∧ c ≠ [] ∧
-  endVertex (endVertex i w₁) c = endVertex i w₁`.
-* Stabilisation, *UNPROVED* (statement only, not checked by Lean): `UnitAbsorbs R → (∀ a : R, a ⊞ a = a) →
-  matPowSum A (n + 1) = matPowSum A n` for `A : Mat n R`. This needs the split,
-  `cycle_cut`, `matPow_eq_walkSum`, and the link `walkWeight_eq_openWeight`
-  (`walkWeight A i w j = openWeight A i w ⊠ matId (endVertex i w) j`, *proved*
-  2026-12-25, no axioms). Helpers `lsum_absorb_of_mem` and `lsum_add_of_mem` (a sum
-  absorbs whatever one of its terms absorbs) are also proved. What remains is
-  the summation argument itself: not attempted.
+Which standard result this is. It is the classical theorem that, in a
+semiring whose unit is the greatest element of the `⊞`-order (called bounded,
+simple, absorptive or 0-closed in the literature), the Kleene star of an
+`n × n` matrix exists and equals `I ⊞ A ⊞ … ⊞ A^(n-1)`, because only walks
+without a repeated vertex contribute. It is the algebraic fact behind the
+correctness of Bellman–Ford and Floyd–Warshall for non-negative weights
+(Carré 1971; Gondran and Minoux; Mohri 2002). Nothing here is new mathematics.
+What is *not* formalised: any algorithm (the Floyd–Warshall elimination order,
+Dijkstra, complexity); that `matStar` is the *least* solution of
+`X = I ⊞ A ⊠ X`; the right-handed equation `X = I ⊞ X ⊠ A`; and a statement
+in terms of `⊑`-optimal paths. `Closure.lean`'s remark that `n` powers suffice
+is now a theorem under `UnitAbsorbs` only, not for every resource algebra.
 
-Also open: the determinant. `Closure.lean`'s remark that `n` powers suffice
-is a comment, not a theorem.
+Still open in Lean (not attempted): the items just listed, the determinant, and
+open item 2 of `TropicalAdapterPath.lean`.
 
 Reproduce:
 [source,sh]

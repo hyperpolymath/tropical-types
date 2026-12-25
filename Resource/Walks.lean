@@ -20,10 +20,8 @@ import Resource.StarFixpoint
   nodes cannot be pairwise distinct.  Proved without core `List.erase` lemmas,
   which depend on `Classical.choice`.
 
-  NOT proved here: the cycle-cutting step (a walk with a repeated vertex is,
-  under `Absorb` and an antisymmetric or idempotent order, absorbed by the
-  shorter walk with the cycle removed), and
-  hence the hypothesis of `matStar_fixpoint`.
+  Cycle-cutting is in `Resource.CycleCut`; stabilisation, which uses this
+  module, is in `Resource.Stabilise`.
 
   No incomplete-proof tactics, no axiom declarations.
 -/
