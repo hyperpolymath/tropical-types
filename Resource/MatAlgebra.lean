@@ -165,4 +165,26 @@ theorem zero_matMul {n : Nat} (A : Mat n R) : matMul matZero A = matZero := by
   simp only [Resource.ResourceSemiring.zero_mul]
   exact lsum_map_zero _
 
+/-- **The Bellman recurrence.**  The partial sums `S_p = I ⊞ A ⊞ … ⊞ A^{p-1}`
+    satisfy `S_{p+1} = I ⊞ A ⊠ S_p`: the truncated Kleene star is the `p`-th
+    iterate of the Bellman operator `X ↦ I ⊞ A ⊠ X` from `X₀ = 0`.  Holds in
+    every resource semiring. -/
+theorem matPowSum_succ {n : Nat} (A : Mat n R) (p : Nat) :
+    matPowSum A (p + 1) = matAdd matId (matMul A (matPowSum A p)) := by
+  induction p with
+  | zero =>
+    show matAdd matId matZero = matAdd matId (matMul A matZero)
+    rw [matMul_zero]
+  | succ p ih =>
+    calc matPowSum A (p + 1 + 1)
+        = matAdd (matPow A (p + 1)) (matPowSum A (p + 1)) := rfl
+      _ = matAdd (matPow A (p + 1)) (matAdd matId (matMul A (matPowSum A p))) := by
+          rw [ih]
+      _ = matAdd matId (matAdd (matMul A (matPow A p)) (matMul A (matPowSum A p))) := by
+          rw [← matAdd_assoc, matAdd_comm (matPow A (p + 1)) matId, matAdd_assoc]
+          rfl
+      _ = matAdd matId (matMul A (matAdd (matPow A p) (matPowSum A p))) := by
+          rw [matMul_add_left]
+      _ = matAdd matId (matMul A (matPowSum A (p + 1))) := rfl
+
 end Resource.Closure
