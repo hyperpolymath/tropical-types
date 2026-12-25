@@ -12,9 +12,9 @@ type-checked in this environment from what is CI-gated but not re-checked here.
 * Toolchain: **Lean 4 v4.35.0** (pinned in `lean-toolchain`), *no Mathlib*
   dependency (pure core Lean 4).
 * Command: `lake build` after `rm -rf .lake/build` (clean rebuild).
-* Result: **Build completed successfully (26 jobs)** on 2026-12-25, from a fresh
-  clone with no `.lake` directory, with `TwinBridge`, `MatAlgebra`, `MatIdentity`, `StarFixpoint` and `Walks`; the tree
-  before those five modules built with 21 jobs the same day. Every Lean
+* Result: **Build completed successfully (27 jobs)** on 2026-12-25, from a fresh
+  clone with no `.lake` directory, with `TwinBridge`, `MatAlgebra`, `MatIdentity`, `StarFixpoint`, `Walks` and `CycleCut`; the tree
+  before those six modules built with 21 jobs the same day. Every Lean
   module type-checks.
 
 Modules (libs `Tropical` + `Resource`):
@@ -29,7 +29,7 @@ Modules (libs `Tropical` + `Resource`):
   measure for `hyperpolymath/squeakwell` rungs R5–R7; built here with
   `lake build`, axiom audit `propext`/`Quot.sound` only, no `sorry`).
 
-Added 2026-12-25 (built here; `#print axioms` on the theorems of all five modules reports
+Added 2026-12-25 (built here; `#print axioms` on the theorems of all six modules reports
 at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
 
 * `Resource/TwinBridge.lean` — two refutations. (1) Any map `Tropical → MinPlus`
@@ -52,7 +52,7 @@ at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
 * `Resource/StarFixpoint.lean` — conditional only: if `matPowSum A (p+1) = matPowSum A p`
   then the partial sums are constant from `p` on and are a fixed point of
   `X = I ⊞ A ⊠ X`; at `p = n` this makes `matStar A` that fixed point. The
-  hypothesis itself is *not* proved under `Absorb`.
+  hypothesis itself is *not* proved.
 
 * `Resource/Walks.lean` — `matPow_eq_walkSum`: `(A^p)(i,j)` is the sum of the
   weights of all length-`p` walks from `i` to `j`, for every resource algebra.
@@ -61,12 +61,27 @@ at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
   Also `not_nodup_of_length_gt` (pigeonhole: more than `n` vertices on `n` nodes
   repeat one), proved without core `List.erase` lemmas, which use `Classical.choice`.
 
-Still open in Lean: the cycle-cutting step (a walk with a repeated vertex is absorbed
-by the shorter one, under `Absorb` plus antisymmetry or idempotence as an explicit
-hypothesis), and with it unconditional stabilisation of
-`matPowSum` under `Absorb` (so that `matStar` is a fixed point); the
-determinant. `Closure.lean`'s remark that
-`n` powers suffice is a comment, not a theorem.
+* `Resource/CycleCut.lean` — `cycle_cut`: if a middle segment `c` of a walk
+  returns to its start, then `openWeight (w₁ ++ w₂) ⊞ openWeight (w₁ ++ c ++ w₂)
+  = openWeight (w₁ ++ w₂)`, under the explicit hypothesis `UnitAbsorbs`
+  (`one ⊞ c = one`). No axioms. Textbook result.
+* **Refuted** (`TwinBridge.maxplus_absorb` with `maxplus_powSum_strict`):
+  stabilisation of `matPowSum` under `Closure.Absorb` (`a ⊑ a ⊞ b`) alone.
+  Max-plus satisfies `Absorb` and does not stabilise. Earlier text in this
+  pull request that named `Absorb` as the sufficient hypothesis was wrong; the
+  hypothesis that the proof needs is `UnitAbsorbs`.
+
+Still open in Lean, *UNPROVED* (statements only, not checked by Lean):
+
+. Split at a repeat: `¬ (i :: w).Nodup → ∃ w₁ c w₂, w = w₁ ++ (c ++ w₂) ∧ c ≠ [] ∧
+  endVertex (endVertex i w₁) c = endVertex i w₁`.
+. Stabilisation: `UnitAbsorbs R → (∀ a : R, a ⊞ a = a) →
+  matPowSum A (n + 1) = matPowSum A n` for `A : Mat n R`. This needs the split,
+  `cycle_cut`, `matPow_eq_walkSum`, and a link between `walkWeight` (with its
+  endpoint delta) and `openWeight`, also unproved.
+
+Also open: the determinant. `Closure.lean`'s remark that `n` powers suffice
+is a comment, not a theorem.
 
 Reproduce:
 [source,sh]

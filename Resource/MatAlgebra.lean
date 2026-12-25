@@ -29,7 +29,8 @@ import Resource.Closure
   The identity laws `matId ⊠ A = A = A ⊠ matId` are in `Resource.MatIdentity`.
   Not proved (next step): stabilisation
   of the partial sums,
-  `S_{n+1} = S_n` under `Absorb`, which would make `matStar` a fixed point.
+  `S_{n+1} = S_n` when the unit absorbs (`one ⊞ c = one`; `Closure.Absorb` is
+  not enough, see `Resource.TwinBridge.maxplus_absorb`).
   `Resource.TwinBridge.maxplus_star_not_fixpoint` shows stabilisation is
   false without such a hypothesis.
 

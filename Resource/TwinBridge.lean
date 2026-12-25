@@ -38,8 +38,8 @@ import Resource.Instances.MaxPlus
     Kleene star of `Resource.Closure` does not exist at max-plus in the
     presence of a positive cycle.  Also classical (Gondran–Minoux; Baccelli et
     al., *Synchronization and Linearity*, 1992: the star exists iff no cycle
-    has positive weight).  It shows the `Absorb` hypothesis of
-    `Resource.Closure.id_le_star` cannot simply be dropped.
+    has positive weight).  Max-plus satisfies `Closure.Absorb`
+    (`maxplus_absorb`), so `Absorb` alone does not give a star.
 
   No incomplete-proof tactics, no axiom declarations.
 -/
@@ -161,5 +161,13 @@ theorem maxplus_star_not_fixpoint :
   have := congrFun (congrFun e ⟨0, Nat.succ_pos 0⟩) ⟨0, Nat.succ_pos 0⟩
   revert this
   decide
+
+/-- Max-plus satisfies `Resource.Closure.Absorb` (`a ⊑ a ⊞ b`).  Together with
+    `maxplus_powSum_strict` this **refutes** stabilisation of `matPowSum`
+    under `Absorb` alone: `Absorb` does not make `matStar` a fixed point. -/
+theorem maxplus_absorb : Absorb Tropical := by
+  intro a b
+  show tAdd a (tAdd a b) = tAdd a b
+  cases a <;> cases b <;> simp [tAdd] <;> (simp only [Nat.max_def]; repeat (first | omega | split))
 
 end Resource.TwinBridge
