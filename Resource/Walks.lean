@@ -16,8 +16,13 @@ import Resource.StarFixpoint
   condition is a Kronecker delta in `walkWeight`, so sequences that do not end
   at `j` contribute `zero`.
 
-  NOT proved here: the pigeonhole step (a walk of length `n` on `n` vertices
-  repeats a vertex and, under `Absorb`, is absorbed by a shorter walk), and
+  Also `not_nodup_of_length_gt` (pigeonhole): more than `n` vertices on `n`
+  nodes cannot be pairwise distinct.  Proved without core `List.erase` lemmas,
+  which depend on `Classical.choice`.
+
+  NOT proved here: the cycle-cutting step (a walk with a repeated vertex is,
+  under `Absorb` and an antisymmetric or idempotent order, absorbed by the
+  shorter walk with the cycle removed), and
   hence the hypothesis of `matStar_fixpoint`.
 
   No incomplete-proof tactics, no axiom declarations.
@@ -96,5 +101,83 @@ theorem matPow_eq_walkSum {n : Nat} (A : Mat n R) (p : Nat) (i j : Fin n) :
     rw [h1]
     exact (lsum_flatMap (allFins n) (fun k => (allSeqs n p).map (fun w => k :: w))
       (fun w => walkWeight A i w j)).symm
+
+/-- `allFins n` has exactly `n` entries. -/
+theorem length_allFins : ∀ n : Nat, (allFins n).length = n := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+    show ((allFins m).map Fin.succ).length + 1 = m + 1
+    rw [List.length_map, ih]
+
+/-- Remove the first occurrence of `x` (local; core's `List.erase` lemmas use
+    `Classical.choice`). -/
+def rmFirst {α : Type v} [DecidableEq α] (x : α) : List α → List α
+  | []      => []
+  | y :: ys => if y = x then ys else y :: rmFirst x ys
+
+theorem mem_rmFirst_of_ne {α : Type v} [DecidableEq α] {x y : α} (hne : y ≠ x) :
+    ∀ m : List α, y ∈ m → y ∈ rmFirst x m := by
+  intro m
+  induction m with
+  | nil => intro h; cases h
+  | cons z zs ih =>
+    intro h
+    show y ∈ (if z = x then zs else z :: rmFirst x zs)
+    cases h with
+    | head =>
+      rw [if_neg hne]
+      exact List.mem_cons_self
+    | tail _ h' =>
+      by_cases hz : z = x
+      · rw [if_pos hz]; exact h'
+      · rw [if_neg hz]; exact List.mem_cons_of_mem _ (ih h')
+
+theorem length_rmFirst_of_mem {α : Type v} [DecidableEq α] {x : α} :
+    ∀ m : List α, x ∈ m → (rmFirst x m).length + 1 = m.length := by
+  intro m
+  induction m with
+  | nil => intro h; cases h
+  | cons z zs ih =>
+    intro h
+    show (if z = x then zs else z :: rmFirst x zs).length + 1 = zs.length + 1
+    by_cases hz : z = x
+    · rw [if_pos hz]
+    · rw [if_neg hz]
+      cases h with
+      | head => exact absurd rfl hz
+      | tail _ h' =>
+        show (rmFirst x zs).length + 1 + 1 = zs.length + 1
+        rw [ih h']
+
+/-- A duplicate-free list contained in `m` is no longer than `m`. -/
+theorem length_le_of_nodup_subset {α : Type v} [DecidableEq α] :
+    ∀ (l m : List α), l.Nodup → (∀ x, x ∈ l → x ∈ m) → l.length ≤ m.length := by
+  intro l
+  induction l with
+  | nil => intro m _ _; exact Nat.zero_le _
+  | cons x xs ih =>
+    intro m hnd hsub
+    have hx : x ∈ m := hsub x List.mem_cons_self
+    have hnd' := List.nodup_cons.mp hnd
+    have hsub' : ∀ y, y ∈ xs → y ∈ rmFirst x m := by
+      intro y hy
+      have hne : y ≠ x := fun e => hnd'.1 (e ▸ hy)
+      exact mem_rmFirst_of_ne hne m (hsub y (List.mem_cons_of_mem _ hy))
+    have h1 := ih (rmFirst x m) hnd'.2 hsub'
+    have h2 := length_rmFirst_of_mem m hx
+    show xs.length + 1 ≤ m.length
+    omega
+
+/-- **Pigeonhole.**  A vertex sequence on `n` vertices with more than `n`
+    entries repeats a vertex.  In particular the `n + 1` vertices of a walk of
+    length `n` (start included) are not pairwise distinct. -/
+theorem not_nodup_of_length_gt {n : Nat} (l : List (Fin n)) (h : n < l.length) :
+    ¬ l.Nodup := by
+  intro hnd
+  have hle := length_le_of_nodup_subset l (allFins n) hnd (fun x _ => mem_allFins n x)
+  rw [length_allFins] at hle
+  omega
 
 end Resource.Closure

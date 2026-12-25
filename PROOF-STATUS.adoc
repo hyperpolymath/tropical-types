@@ -58,7 +58,12 @@ at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
   weights of all length-`p` walks from `i` to `j`, for every resource algebra.
   Textbook result.
 
-Still open in Lean: the pigeonhole step, and with it unconditional stabilisation of
+  Also `not_nodup_of_length_gt` (pigeonhole: more than `n` vertices on `n` nodes
+  repeat one), proved without core `List.erase` lemmas, which use `Classical.choice`.
+
+Still open in Lean: the cycle-cutting step (a walk with a repeated vertex is absorbed
+by the shorter one, under `Absorb` plus antisymmetry or idempotence as an explicit
+hypothesis), and with it unconditional stabilisation of
 `matPowSum` under `Absorb` (so that `matStar` is a fixed point); the
 determinant. `Closure.lean`'s remark that
 `n` powers suffice is a comment, not a theorem.
