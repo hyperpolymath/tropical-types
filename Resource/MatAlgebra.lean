@@ -26,8 +26,9 @@ import Resource.Closure
   Dioids and Semirings*, 2008; Carré 1971); it is new only as a
   dependency-free Lean 4 development against this interface.
 
-  Not proved here (next step): the identity laws `matId ⊠ A = A = A ⊠ matId`
-  (they need `allFins` duplicate-freeness), and stabilisation
+  The identity laws `matId ⊠ A = A = A ⊠ matId` are in `Resource.MatIdentity`.
+  Not proved (next step): stabilisation
+  of the partial sums,
   `S_{n+1} = S_n` under `Absorb`, which would make `matStar` a fixed point.
   `Resource.TwinBridge.maxplus_star_not_fixpoint` shows stabilisation is
   false without such a hypothesis.
