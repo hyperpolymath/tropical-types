@@ -45,7 +45,8 @@ at most `propext` and `Quot.sound`; no `sorry`, no `Classical.choice`):
   `matMul_assoc`, both distributivities, zero annihilation, and the Bellman
   recurrence `matPowSum A (p+1) = I ⊞ A ⊠ matPowSum A p`. Textbook results.
 * `Resource/MatIdentity.lean` — `lsum_delta` (Kronecker delta sum) and the
-  identity laws `matId_matMul`, `matMul_matId`. With `MatAlgebra`, `Mat n R` is a
+  identity laws `matId_matMul`, `matMul_matId`; `matPow_add` (`A^(p+q) = A^p ⊠ A^q`)
+  and `matPow_succ_right`. With `MatAlgebra`, `Mat n R` is a
   semiring for every resource algebra. Textbook result.
 
 Still open in Lean (not attempted): stabilisation of

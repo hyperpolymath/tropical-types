@@ -9,7 +9,8 @@ import Resource.MatAlgebra
 
   `matId ⊠ A = A = A ⊠ matId` for every resource algebra, via the Kronecker
   delta sum over `allFins`.  With `Resource.MatAlgebra` this makes `Mat n R`
-  a semiring under `matAdd`/`matMul`.  Textbook result.
+  a semiring under `matAdd`/`matMul`.  Also `matPow_add`: `A^(p+q) = A^p ⊠ A^q`.
+  Textbook results.
 
   No incomplete-proof tactics, no axiom declarations.
 -/
@@ -110,5 +111,27 @@ theorem matMul_matId {n : Nat} (A : Mat n R) : matMul A matId = A := by
     · rw [ite_f hkj, ite_f (fun e : j = k => hkj e.symm), Resource.ResourceSemiring.mul_zero]
   rw [h]
   exact lsum_delta n j (fun k => A i k)
+
+/-- **Powers add**: `A^(p+q) = A^p ⊠ A^q`.  In graph terms: a walk of length
+    `p + q` splits into a walk of length `p` followed by one of length `q`. -/
+theorem matPow_add {n : Nat} (A : Mat n R) (p q : Nat) :
+    matPow A (p + q) = matMul (matPow A p) (matPow A q) := by
+  induction p with
+  | zero =>
+    rw [Nat.zero_add]
+    exact (matId_matMul (matPow A q)).symm
+  | succ p ih =>
+    have e : p + 1 + q = (p + q) + 1 := by omega
+    rw [e]
+    show matMul A (matPow A (p + q)) = matMul (matMul A (matPow A p)) (matPow A q)
+    rw [ih, matMul_assoc]
+
+/-- `A ⊠ A^p = A^p ⊠ A`: a matrix commutes with its own powers. -/
+theorem matPow_succ_right {n : Nat} (A : Mat n R) (p : Nat) :
+    matPow A (p + 1) = matMul (matPow A p) A := by
+  have h := matPow_add A p 1
+  have h1 : matPow A 1 = A := matMul_matId A
+  rw [h1] at h
+  exact h
 
 end Resource.Closure
